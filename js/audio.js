@@ -29,10 +29,10 @@ export const audio = {
 
   setEnabled(on) {
     this.enabled = on;
+    this.syncMusic();
     if (!this.ctx) return;
     this.ctx.resume().catch(() => {});
     this.syncBeds();
-    this.syncMusic();
   },
 
   setRoom(room) {
@@ -170,31 +170,21 @@ export const audio = {
 
   loops: null,
   musicEl: null,
-  musicGain: null,
 
   ensureMusic() {
-    if (this.musicGain || !this.ctx) return;
-    const music = new Audio("media/bgm.mp3");
+    if (this.musicEl) return;
+    const music = document.getElementById("bgm");
     music.loop = true;
-    music.preload = "auto";
-    const source = this.ctx.createMediaElementSource(music);
-    const gain = this.ctx.createGain();
-    gain.gain.value = 0.0001;
-    source.connect(gain);
-    gain.connect(this.ctx.destination);
+    music.volume = 0.34;
     this.musicEl = music;
-    this.musicGain = gain;
   },
 
   syncMusic() {
-    if (!this.ctx) return;
     this.ensureMusic();
-    const now = this.ctx.currentTime;
-    this.musicGain.gain.cancelScheduledValues(now);
-    this.musicGain.gain.setTargetAtTime(this.enabled ? 0.08 : 0.0001, now, 0.35);
+    this.musicEl.volume = this.enabled ? 0.34 : 0;
     if (this.enabled) {
       const pending = this.musicEl.play();
-      if (pending) pending.catch(() => {});
+      if (pending) pending.catch((err) => console.warn("bgm", err));
     } else {
       this.musicEl.pause();
     }
