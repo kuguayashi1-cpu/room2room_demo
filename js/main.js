@@ -2,7 +2,7 @@ import { ST, story, loadStory, saveStory, clearStory } from "./story.js?v=41";
 import { remainingMs, formatTime } from "./timer.js?v=41";
 import { audio } from "./audio.js?v=39";
 import { loadAssetMap } from "./assets.js?v=14";
-import { createWorld } from "./world.js?v=60";
+import { createWorld } from "./world.js?v=61";
 import { QUESTIONS, maybeSystemMessage } from "./content.js?v=34";
 import * as ui from "./ui.js?v=49";
 
@@ -292,6 +292,7 @@ async function choose(which) {
 const seen = new Set();
 let lastPick = 0;
 let lastVideo = 0;
+let lastPointerType = "mouse";
 
 function onClick(x, y) {
   if (inputLock || story.endingTriggered || modeLock) return;
@@ -309,7 +310,8 @@ function onClick(x, y) {
   if (hit.role === "clip") {
     noteTrace("clip");
     const stamp = performance.now();
-    if (stamp - lastVideo < 420) ui.openViewer(hit.src || "media/video1.mp4");
+    const gap = lastPointerType === "touch" ? 700 : 420;
+    if (stamp - lastVideo < gap) ui.openViewer(hit.src || "media/video1.mp4");
     lastVideo = stamp;
     return;
   }
@@ -343,7 +345,10 @@ function onClick(x, y) {
 
 function bind(canvas) {
   ui.bindClick("start-btn", () => {
-    if (world) world.resumeVideo();
+    if (world) {
+      world.primeClips();
+      world.resumeVideo();
+    }
     story.startedAt = story.startedAt || Date.now();
     story.audioOn = story.audioOn !== false;
     saveStory();
@@ -420,15 +425,33 @@ function bind(canvas) {
   });
 
   let down = null;
+  const fingers = new Set();
+  let pinch = false;
   canvas.addEventListener("pointerdown", (event) => {
     if (story.state === ST.QUESTION_ROOM) return;
+    lastPointerType = event.pointerType || "mouse";
+    const touch = lastPointerType === "touch";
+    if (touch) {
+      fingers.add(event.pointerId);
+      if (fingers.size > 1) pinch = true;
+      if (world) world.primeClips();
+    }
     pointer.active = true;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
-    down = { x: event.clientX, y: event.clientY };
-    if (story.state === ST.ROOM_04 && story.room4Phase !== "choice" && !story.endingTriggered && world.paint(event.clientX, event.clientY, true)) {
+    if (touch && fingers.size > 1) {
+      if (drawing) {
+        drawing = false;
+        world.endStroke();
+        world.setOrbit(true);
+      }
+      down = null;
+      return;
+    }
+    down = { x: event.clientX, y: event.clientY, t: performance.now() };
+    if (!pinch && story.state === ST.ROOM_04 && story.room4Phase !== "choice" && !story.endingTriggered && world.paint(event.clientX, event.clientY, true)) {
       drawing = true;
-      world.setOrbit(false);
+      if (!touch) world.setOrbit(false);
       if (world.strokes >= 1) {
         story.mirrorStrokes = world.strokes;
         ui.setFinishEnabled(true);
@@ -456,7 +479,10 @@ function bind(canvas) {
     ui.moveCue(event.clientX, event.clientY, hit ? hit.label : "");
   });
   window.addEventListener("pointerup", (event) => {
-    if (drawing) {
+    const touch = (event.pointerType || lastPointerType) === "touch";
+    if (touch) fingers.delete(event.pointerId);
+    const wasDrawing = drawing;
+    if (drawing && !(touch && fingers.size > 0)) {
       drawing = false;
       world.setOrbit(true);
       world.endStroke();
@@ -464,10 +490,20 @@ function bind(canvas) {
       story.mirrorPNG = world.exportMirror();
       saveStory();
     }
-    if (!down) return;
+    if (!down) {
+      if (fingers.size === 0) pinch = false;
+      return;
+    }
     const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+    const elapsed = performance.now() - down.t;
+    const limit = touch ? (elapsed < 320 ? 64 : 42) : 18;
     down = null;
-    if (moved < 18 && !drawing) onClick(event.clientX, event.clientY);
+    if (!pinch && !wasDrawing && moved < limit) onClick(event.clientX, event.clientY);
+    if (fingers.size === 0) pinch = false;
+  });
+  window.addEventListener("pointercancel", (event) => {
+    fingers.delete(event.pointerId);
+    if (fingers.size === 0) pinch = false;
   });
 }
 

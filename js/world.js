@@ -568,6 +568,8 @@ export async function createWorld(canvas, map, onProgress) {
     el.playsInline = true;
     el.preload = "none";
     el.setAttribute("muted", "");
+    el.setAttribute("playsinline", "");
+    el.setAttribute("webkit-playsinline", "true");
     el.style.cssText = "position:fixed;left:-9999px;width:2px;height:2px;opacity:0;pointer-events:none";
     document.body.appendChild(el);
     const tex = new THREE.VideoTexture(el);
@@ -1213,8 +1215,16 @@ export async function createWorld(canvas, map, onProgress) {
       room4: { pos: [0.65, 1.70, -0.62], target: [0.65, 1.42, -1.58], min: 0.42, max: 2.15 }
     };
     const preset = presets[modeName] || presets.room1;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    controls.touches.ONE = modeName === "room4" && coarse ? -1 : 0;
     controls.minDistance = preset.min;
-    controls.maxDistance = preset.max;
+    controls.maxDistance = modeName === "room4" && coarse ? 5 : preset.max;
+    let pos = preset.pos;
+    let target = preset.target;
+    if (modeName === "room4" && coarse) {
+      pos = [0.65, 1.92, 0.35];
+      target = [0.65, 1.42, -1.58];
+    }
     if (modeName === "room4") {
       controls.minAzimuthAngle = -0.42;
       controls.maxAzimuthAngle = 0.42;
@@ -1226,10 +1236,10 @@ export async function createWorld(canvas, map, onProgress) {
       controls.minPolarAngle = 0.02;
       controls.maxPolarAngle = Math.PI - 0.02;
     }
-    if (animate) startBlend(preset.pos, preset.target);
+    if (animate) startBlend(pos, target);
     else {
-      camera.position.set(preset.pos[0], preset.pos[1], preset.pos[2]);
-      controls.target.set(preset.target[0], preset.target[1], preset.target[2]);
+      camera.position.set(pos[0], pos[1], pos[2]);
+      controls.target.set(target[0], target[1], target[2]);
       camera.lookAt(controls.target);
       controls.enabled = modeName === "room1" || modeName === "room2";
     }
@@ -1357,6 +1367,14 @@ export async function createWorld(canvas, map, onProgress) {
       syncVideo();
     },
     resumeVideo() { syncVideo(); },
+    primeClips() {
+      if (!window.matchMedia("(pointer: coarse)").matches) return;
+      [floorVideo.el, showerVideo.el].forEach((el) => {
+        el.muted = true;
+        const pending = el.play();
+        if (pending && pending.catch) pending.catch(() => {});
+      });
+    },
     warmIntro,
     setOrbit(on) { controls.enabled = on && !still; },
     pan(x, z) {
