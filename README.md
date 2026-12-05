@@ -4,6 +4,12 @@
 
 > 人與人之間並沒有真正的牆，但我們仍然在彼此之外。
 
+## 打開作品
+
+**[進入 ROOM 2 ROOM](https://kuguayashi1-cpu.github.io/room2room_demo/)**
+
+用電腦或手機的瀏覽器打開即可。第一次載入會稍等一會。
+
 ## About
 
 ROOM 2 ROOM 是一個從《廁格之愛》與「廁展人」延伸出來的互動 3D 空間實驗。
