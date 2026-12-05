@@ -566,7 +566,7 @@ export async function createWorld(canvas, map, onProgress) {
     el.loop = true;
     el.muted = true;
     el.playsInline = true;
-    el.preload = "auto";
+    el.preload = "none";
     el.setAttribute("muted", "");
     el.style.cssText = "position:fixed;left:-9999px;width:2px;height:2px;opacity:0;pointer-events:none";
     document.body.appendChild(el);
@@ -1063,27 +1063,28 @@ export async function createWorld(canvas, map, onProgress) {
   scenery.traverse((obj) => { if (obj.isMesh) obj.raycast = () => {}; });
   room2.add(scenery);
 
-  if (onProgress) onProgress(0.45);
-  try {
-    const gltf = await loadGltf(map.assignments.toilet);
-    const model = gltf.scene;
-    fitToHeight(model, 0.95);
-    model.updateMatrixWorld(true);
-    const donor = new THREE.Group();
-    model.traverse((obj) => {
-      if (!obj.isMesh || !obj.geometry) return;
-      const mesh = new THREE.Mesh(obj.geometry.clone(), new THREE.MeshBasicMaterial());
-      mesh.matrix.copy(obj.matrixWorld);
-      mesh.matrix.decompose(mesh.position, mesh.quaternion, mesh.scale);
-      donor.add(mesh);
-    });
-    introToilet = buildGlyphs(donor, 2600, 0.68);
-    introToilet.scale.setScalar(3.6);
-    intro.add(introToilet);
-  } catch (err) {
-    console.warn(err);
-  }
   if (onProgress) onProgress(1);
+  let introWarm = false;
+  function warmIntro() {
+    if (introWarm) return;
+    introWarm = true;
+    const budget = Math.min(window.innerWidth, window.innerHeight) < 820 ? 700 : 1400;
+    loadGltf("models/runtime/toilet.glb").then((gltf) => {
+      const model = gltf.scene;
+      fitToHeight(model, 0.95);
+      const donor = new THREE.Group();
+      model.traverse((obj) => {
+        if (!obj.isMesh || !obj.geometry) return;
+        const mesh = new THREE.Mesh(obj.geometry, new THREE.MeshBasicMaterial());
+        mesh.matrix.copy(obj.matrixWorld);
+        mesh.matrix.decompose(mesh.position, mesh.quaternion, mesh.scale);
+        donor.add(mesh);
+      });
+      introToilet = buildGlyphs(donor, budget, 0.68);
+      introToilet.scale.setScalar(3.6);
+      intro.add(introToilet);
+    }).catch((err) => console.warn(err));
+  }
 
   const idleDissolve = { target: 0, amount: 0, update() {} };
   let bedDissolve = idleDissolve;
@@ -1356,6 +1357,7 @@ export async function createWorld(canvas, map, onProgress) {
       syncVideo();
     },
     resumeVideo() { syncVideo(); },
+    warmIntro,
     setOrbit(on) { controls.enabled = on && !still; },
     pan(x, z) {
       controls.target.x += x;

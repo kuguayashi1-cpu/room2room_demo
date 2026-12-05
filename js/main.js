@@ -1,8 +1,8 @@
 import { ST, story, loadStory, saveStory, clearStory } from "./story.js?v=41";
 import { remainingMs, formatTime } from "./timer.js?v=41";
-import { audio } from "./audio.js?v=37";
+import { audio } from "./audio.js?v=38";
 import { loadAssetMap } from "./assets.js?v=14";
-import { createWorld } from "./world.js?v=59";
+import { createWorld } from "./world.js?v=60";
 import { QUESTIONS, maybeSystemMessage } from "./content.js?v=34";
 import * as ui from "./ui.js?v=49";
 
@@ -28,8 +28,16 @@ async function boot() {
   ui.setLoadProgress(1);
   await new Promise((resolve) => setTimeout(resolve, 700));
   ui.hideLoad();
-  ui.setAudioLabel(false);
+  const wakeIntro = () => { if (world) world.warmIntro(); };
+  if (window.requestIdleCallback) window.requestIdleCallback(wakeIntro, { timeout: 900 });
+  else window.setTimeout(wakeIntro, 280);
+  ui.setAudioLabel(story.audioOn !== false);
   bind(canvas);
+  window.addEventListener("pointerdown", () => {
+    if (audio.ctx || story.audioOn === false) return;
+    audio.unlock(true);
+    ui.setAudioLabel(true);
+  }, { once: true });
   window.addEventListener("resize", () => world.resize());
   if (window.visualViewport) window.visualViewport.addEventListener("resize", () => world.resize());
   if (story.startedAt && remainingMs() <= 0 && !story.endingTriggered) {

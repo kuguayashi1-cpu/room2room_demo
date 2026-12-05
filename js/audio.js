@@ -30,7 +30,9 @@ export const audio = {
   setEnabled(on) {
     this.enabled = on;
     if (!this.ctx) return;
+    this.ctx.resume().catch(() => {});
     this.syncBeds();
+    this.syncMusic();
   },
 
   setRoom(room) {
@@ -167,6 +169,36 @@ export const audio = {
   },
 
   loops: null,
+  musicEl: null,
+  musicGain: null,
+
+  ensureMusic() {
+    if (this.musicGain || !this.ctx) return;
+    const music = new Audio("media/bgm.mp3");
+    music.loop = true;
+    music.preload = "auto";
+    const source = this.ctx.createMediaElementSource(music);
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.0001;
+    source.connect(gain);
+    gain.connect(this.ctx.destination);
+    this.musicEl = music;
+    this.musicGain = gain;
+  },
+
+  syncMusic() {
+    if (!this.ctx) return;
+    this.ensureMusic();
+    const now = this.ctx.currentTime;
+    this.musicGain.gain.cancelScheduledValues(now);
+    this.musicGain.gain.setTargetAtTime(this.enabled ? 0.08 : 0.0001, now, 0.35);
+    if (this.enabled) {
+      const pending = this.musicEl.play();
+      if (pending) pending.catch(() => {});
+    } else {
+      this.musicEl.pause();
+    }
+  },
 
   ensureWater() {
     if (this.loops || !this.ctx) return;
@@ -200,7 +232,7 @@ export const audio = {
     if (!this.ctx || !this.enabled || this.room !== "room1") return;
     this.ensureWater();
     const now = this.ctx.currentTime;
-    const gainOf = { shower: 0.09, sink: 0.055, toilet: 0.045 };
+    const gainOf = { shower: 0.34, sink: 0.22, toilet: 0.18 };
     Object.keys(gainOf).forEach((key) => {
       const target = Math.max(0.0001, (levels[key] || 0) * gainOf[key]);
       this.loops[key].gain.setTargetAtTime(target, now, 0.18);
