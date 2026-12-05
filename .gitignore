@@ -1,0 +1,8 @@
+# These original models are larger than GitHub's 100 MB file limit.
+# The page loads the copies in models/compressed_model.
+/models/*.glb
+
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

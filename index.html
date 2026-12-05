@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ROOM 2 ROOM</title>
+  <link rel="stylesheet" href="css/style.css?v=53" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <header id="hud">
+    <div class="pill"><span id="scene-label">01</span></div>
+    <div class="pill">
+      <button id="star-btn" type="button">放大星圖</button>
+      <button id="audio-btn" type="button"><span id="audio-text">聲音 關</span></button>
+    </div>
+  </header>
+  <div id="clock"><span id="clock-min">15</span><span id="clock-colon">:</span><span id="clock-sec">00</span></div>
+  <button id="star-mini" type="button" aria-label="星圖"><canvas id="star-mini-canvas"></canvas></button>
+
+  <div id="cue"></div>
+
+  <div id="intro" hidden>
+    <div class="panel card">
+      <p id="star-intro" class="star-note">星圖仍是空的 —— 你的第一步，會成為第一顆星</p>
+      <button id="start-btn" class="primary" type="button">進入</button>
+    </div>
+  </div>
+
+  <div id="prompt-bar" class="panel" hidden>
+    <p id="prompt" class="serif"></p>
+    <div id="prompt-actions"></div>
+  </div>
+
+  <section id="question" hidden>
+    <div class="panel card q-sheet">
+      <button id="q-close" class="close-x" type="button">關閉</button>
+      <div id="q-num">01 / 10</div>
+      <h2 id="q-text" class="serif"></h2>
+      <div id="q-stage"></div>
+      <div class="actions">
+        <button id="q-skip" class="ghost" type="button">跳過</button>
+        <button id="q-submit" class="primary" type="button">送出</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="panel" hidden></div>
+
+  <section id="key-dialog" class="panel" hidden>
+    <button id="key-close" class="close-x" type="button">關閉</button>
+    <p class="serif">找到鑰匙了。要進入下一個房間嗎？</p>
+    <div class="row" style="justify-content:center">
+      <button id="key-enter" class="primary" type="button">進入</button>
+      <button id="key-stay" class="ghost" type="button">再看看</button>
+    </div>
+  </section>
+
+  <div id="mirror-bar" class="panel" hidden>
+    <button class="swatch selected" type="button" data-color="#1a1a1a" style="background:#1a1a1a"></button>
+    <button class="swatch" type="button" data-color="#f2efe6" style="background:#f2efe6"></button>
+    <button class="swatch" type="button" data-color="#c4554a" style="background:#c4554a"></button>
+    <button class="swatch" type="button" data-color="#3d6b8a" style="background:#3d6b8a"></button>
+    <button class="swatch" type="button" data-color="#d4a017" style="background:#d4a017"></button>
+    <button id="clear-mirror" class="ghost" type="button">擦拭</button>
+    <button id="home-btn" class="ghost" type="button">回到主頁</button>
+    <button id="finish-mirror" class="primary" type="button" disabled>完成</button>
+  </div>
+
+  <section id="choice" class="panel" hidden>
+    <button id="choice-close" class="close-x" type="button">關閉</button>
+    <p class="serif">現在，你想要枕頭還是錘子？</p>
+    <div class="row" style="justify-content:center">
+      <button id="choose-pillow" class="primary" type="button">枕頭</button>
+      <button id="choose-hammer" class="ghost" type="button">錘子</button>
+      <button id="choice-home" class="ghost" type="button">回到主頁</button>
+    </div>
+  </section>
+
+  <section id="award" hidden>
+    <div class="certificate">
+      <p class="kicker">OFFICIAL CERTIFICATE</p>
+      <h2 class="serif">拒絕回答獎</h2>
+      <p>NO ANSWER AWARD</p>
+      <p class="serif" id="award-title-zh"></p>
+      <p id="award-title-en"></p>
+      <p class="serif">「茲證明，某位不願透露姓名的人，成功拒絕回答一個本來就不一定需要回答的問題。」</p>
+      <p>獎勵：無</p>
+      <p class="serif">「本獎項不具備任何實際價值，但具有完全的合法性。」</p>
+      <p>頒發機構：不回答問題管理局</p>
+      <div id="award-extra" hidden>
+        <p class="serif">恭喜，你成功完成了十次拒絕。</p>
+        <p>You do not owe anyone an explanation.</p>
+      </div>
+      <button id="award-close" class="close-x" type="button">關閉</button>
+      <button id="award-continue" class="primary" type="button">繼續</button>
+    </div>
+  </section>
+
+  <section id="report" hidden>
+    <div class="panel card">
+      <button id="report-close" class="close-x" type="button">關閉</button>
+      <p class="kicker" id="report-no"></p>
+      <h2 class="serif" id="report-title"></h2>
+      <p id="report-en"></p>
+      <p class="serif" id="report-desc"></p>
+      <canvas id="report-shape" width="640" height="220"></canvas>
+      <div id="report-play"></div>
+      <button id="report-next" class="primary" type="button">推開下一扇門</button>
+    </div>
+  </section>
+
+  <section id="review" hidden>
+    <div class="panel card">
+      <p class="serif">經系統審核，你已充分行使不回答的權利。恭喜，你是一個有邊界的人。</p>
+      <button id="review-continue" class="primary" type="button">繼續</button>
+    </div>
+  </section>
+
+  <section id="ending" hidden>
+    <div class="panel card">
+      <h2 class="serif">到這裡。</h2>
+      <p class="serif">房間沒有再問下去。</p>
+      <button id="restart" class="primary" type="button">再走一次</button>
+    </div>
+  </section>
+
+  <section id="letter" hidden>
+    <div class="panel card letter-sheet">
+      <button id="letter-close" class="close-x" type="button">關閉</button>
+      <p id="letter-title" class="serif"></p>
+      <p id="letter-body" class="serif"></p>
+      <p id="letter-back"></p>
+    </div>
+  </section>
+
+  <section id="viewer" hidden>
+    <div class="viewer-card">
+      <button id="viewer-close" class="close-x" type="button">關閉</button>
+      <video id="viewer-video" controls playsinline></video>
+    </div>
+  </section>
+
+  <section id="starmap" hidden>
+    <canvas id="star-canvas"></canvas>
+    <button id="star-close" class="close-x" type="button">關閉</button>
+    <p id="star-stat"></p>
+  </section>
+
+  <div id="dawn"></div>
+
+  <section id="dossier" hidden>
+    <div class="book">
+      <button id="dossier-close" class="close-x" type="button">關閉</button>
+      <p id="d-kicker"></p>
+      <p class="found">已發現物件</p>
+      <h2 id="d-name" class="serif"></h2>
+      <p id="d-role" class="serif"></p>
+      <p id="d-body" class="serif"></p>
+      <p id="d-tip"></p>
+      <p class="hint">點擊任意位置返回探索</p>
+    </div>
+  </section>
+
+  <div id="veil"></div>
+  <div id="load">
+    <div id="brand" class="serif"><span>ROOM</span><span class="two">2</span><span>ROOM</span></div>
+    <div id="bar"><div id="bar-fill"></div></div>
+    <p id="load-text">載入中</p>
+  </div>
+
+  <script type="module" src="js/main.js?v=59"></script>
+</body>
+</html>

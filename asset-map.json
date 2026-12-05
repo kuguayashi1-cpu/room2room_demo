@@ -1,0 +1,35 @@
+{
+  "assignments": {
+    "toilet": "models/compressed_model/floral toilet 3d model.glb",
+    "sink": "models/compressed_model/lavender resin sink 3d model.glb",
+    "shower": "models/compressed_model/rainbow shower head 3d model.glb",
+    "mirror": "models/compressed_model/mermaid mirror 3d model.glb",
+    "bed": "models/compressed_model/flower bed 3d model.glb",
+    "desk": "models/compressed_model/transparent office 3d model.glb",
+    "pillow": "models/compressed_model/pearl pillow 3d model.glb",
+    "hammer": "models/compressed_model/glass hammer 3d model.glb",
+    "key": null,
+    "miniatureRoom": "models/compressed_model/miniature room 3d model.glb"
+  },
+  "backgrounds": {
+    "panorama": "background/answer_question background.jpeg"
+  },
+  "originals": {
+    "toilet": "models/floral toilet 3d model.glb",
+    "sink": "models/lavender resin sink 3d model.glb",
+    "shower": "models/rainbow shower head 3d model.glb",
+    "mirror": "models/mermaid mirror 3d model.glb",
+    "bed": "models/flower bed 3d model.glb",
+    "desk": "models/transparent office 3d model.glb",
+    "pillow": "models/pearl pillow 3d model.glb",
+    "hammer": "models/glass hammer 3d model.glb",
+    "miniatureRoom": "models/miniature room 3d model.glb"
+  },
+  "notes": {
+    "key": "No GLB matched a key. Room 02 uses a generated glowing sphere that floats until it is caught.",
+    "desk": "The desk is placed much larger than the bed.",
+    "miniatureRoom": "Shown huge inside the question scene. The question panel is a phone in that scene.",
+    "panorama": "background/answer_question background.jpeg is placed on the four horizontal directions.",
+    "particles": "Compressed GLBs are sampled into glowing translucent point clouds. Original files are unchanged."
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "original": "models/floral toilet 3d model.glb",
+    "runtime": "models/runtime/toilet.glb",
+    "identifiedAs": "toilet",
+    "originalVertices": 2460166,
+    "runtimeVertices": 33504,
+    "runtimeTriangles": 16752,
+    "dimensions": [
+      0.5156,
+      1.0,
+      0.9044
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 0.86
+  },
+  {
+    "original": "models/lavender resin sink 3d model.glb",
+    "runtime": "models/runtime/sink.glb",
+    "identifiedAs": "sink",
+    "originalVertices": 2529842,
+    "runtimeVertices": 19488,
+    "runtimeTriangles": 9744,
+    "dimensions": [
+      0.7468,
+      1.0,
+      0.5626
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 0.5
+  },
+  {
+    "original": "models/rainbow shower head 3d model.glb",
+    "runtime": "models/runtime/shower.glb",
+    "identifiedAs": "shower",
+    "originalVertices": 2511127,
+    "runtimeVertices": 12632,
+    "runtimeTriangles": 6316,
+    "dimensions": [
+      0.3833,
+      1.0,
+      0.439
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 0.33
+  },
+  {
+    "original": "models/mermaid mirror 3d model.glb",
+    "runtime": "models/runtime/mirror.glb",
+    "identifiedAs": "mirror",
+    "originalVertices": 2438244,
+    "runtimeVertices": 19696,
+    "runtimeTriangles": 9848,
+    "dimensions": [
+      0.9278,
+      1.0,
+      0.2152
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 0.51
+  },
+  {
+    "original": "models/flower bed 3d model.glb",
+    "runtime": "models/runtime/bed.glb",
+    "identifiedAs": "bed",
+    "originalVertices": 2512967,
+    "runtimeVertices": 39984,
+    "runtimeTriangles": 19992,
+    "dimensions": [
+      0.9417,
+      0.5353,
+      1.0
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 1.03
+  },
+  {
+    "original": "models/transparent office 3d model.glb",
+    "runtime": "models/runtime/desk.glb",
+    "identifiedAs": "desk",
+    "originalVertices": 2528113,
+    "runtimeVertices": 38048,
+    "runtimeTriangles": 19024,
+    "dimensions": [
+      1.0,
+      0.8481,
+      0.58
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 0.98
+  },
+  {
+    "original": "models/pearl pillow 3d model.glb",
+    "runtime": "models/runtime/pillow.glb",
+    "identifiedAs": "pillow",
+    "originalVertices": 2468382,
+    "runtimeVertices": 29968,
+    "runtimeTriangles": 14984,
+    "dimensions": [
+      1.0,
+      0.9052,
+      0.4423
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 0.77
+  },
+  {
+    "original": "models/glass hammer 3d model.glb",
+    "runtime": "models/runtime/hammer.glb",
+    "identifiedAs": "hammer",
+    "originalVertices": 2471664,
+    "runtimeVertices": 18576,
+    "runtimeTriangles": 9288,
+    "dimensions": [
+      0.9143,
+      1.0,
+      0.2534
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 0.48
+  },
+  {
+    "original": "models/miniature room 3d model.glb",
+    "runtime": "models/runtime/miniature-room.glb",
+    "identifiedAs": "questionRoom",
+    "originalVertices": 2583638,
+    "runtimeVertices": 42544,
+    "runtimeTriangles": 21272,
+    "dimensions": [
+      1.0,
+      0.9236,
+      0.7583
+    ],
+    "meshCount": 1,
+    "mergedMesh": true,
+    "runtimeMB": 1.1
+  }
+]

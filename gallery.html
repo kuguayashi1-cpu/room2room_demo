@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>模型清單</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+  <style>
+    body { overflow: auto; background: #f4efe4; color: #2a291f; }
+    main { width: min(980px, 94vw); margin: 18px auto 48px; }
+    a { color: #3d3c30; }
+    #stage {
+      width: 100%;
+      height: 58vh;
+      display: block;
+      background: #f7f3ea;
+      border-radius: 18px;
+    }
+    #cap {
+      margin: 14px 0 4px;
+      font-size: 40px;
+      line-height: 1.15;
+      font-family: "Source Han Serif TC", "PMingLiU", "Microsoft JhengHei", serif;
+    }
+    #where { margin: 0 0 14px; font-size: 16px; }
+    #picks { display: flex; flex-wrap: wrap; gap: 8px; }
+    #picks button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: #e7e0d0;
+      color: #2a291f;
+      font-size: 16px;
+    }
+    #picks button.on { background: #2a291f; color: #f4efe4; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="index.html">返回</a></p>
+    <canvas id="stage"></canvas>
+    <h1 id="cap">載入中</h1>
+    <p id="where"></p>
+    <div id="picks"></div>
+  </main>
+  <script type="module" src="js/gallery.js?v=12"></script>
+</body>
+</html>
