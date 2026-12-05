@@ -560,19 +560,39 @@ export async function createWorld(canvas, map, onProgress) {
   questionRoom.visible = false;
   const sandbox = new THREE.Group();
   room1.add(sandbox);
+  const phoneView = window.matchMedia("(pointer: coarse)").matches;
   const parkVideo = (src) => {
     const el = document.createElement("video");
     el.src = src;
     el.loop = true;
     el.muted = true;
     el.playsInline = true;
-    el.preload = "none";
+    el.preload = phoneView ? "auto" : "none";
     el.setAttribute("muted", "");
     el.setAttribute("playsinline", "");
     el.setAttribute("webkit-playsinline", "true");
-    el.style.cssText = "position:fixed;left:-9999px;width:2px;height:2px;opacity:0;pointer-events:none";
+    el.style.cssText = phoneView
+      ? "position:fixed;left:0;top:0;width:160px;height:90px;opacity:0.01;pointer-events:none;z-index:-1;"
+      : "position:fixed;left:-9999px;width:2px;height:2px;opacity:0;pointer-events:none";
     document.body.appendChild(el);
-    const tex = new THREE.VideoTexture(el);
+    let tex;
+    if (phoneView) {
+      const board = document.createElement("canvas");
+      board.width = 480;
+      board.height = 270;
+      const ctx = board.getContext("2d", { alpha: false, desynchronized: true });
+      tex = new THREE.CanvasTexture(board);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      el._paint = () => {
+        if (el.readyState < 2) return;
+        ctx.drawImage(el, 0, 0, board.width, board.height);
+        tex.needsUpdate = true;
+      };
+    } else {
+      tex = new THREE.VideoTexture(el);
+    }
     tex.colorSpace = THREE.SRGBColorSpace;
     return { el, tex };
   };
@@ -1136,6 +1156,7 @@ export async function createWorld(canvas, map, onProgress) {
   room2.add(key);
   wraps.key = key;
   let waterTick = 0;
+  let videoPaint = 0;
   let frameAcc = 0;
   const idleGrass = { group: new THREE.Group(), setMouse() {}, clearMouse() {}, update() {} };
   let grass = idleGrass;
@@ -1221,9 +1242,8 @@ export async function createWorld(canvas, map, onProgress) {
     };
     const preset = presets[modeName] || presets.room1;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
-    const lookAround = modeName === "room1" || modeName === "room2" || modeName === "room4";
-    controls.touches.ONE = coarse && lookAround ? -1 : 0;
-    controls.touches.TWO = coarse && lookAround && modeName !== "room4" ? 3 : 2;
+    controls.touches.ONE = coarse && modeName === "room4" ? -1 : 0;
+    controls.touches.TWO = 2;
     controls.minDistance = preset.min;
     controls.maxDistance = modeName === "room4" && coarse ? 5 : preset.max;
     let pos = preset.pos;
@@ -1641,8 +1661,17 @@ export async function createWorld(canvas, map, onProgress) {
         });
       }
       if (room1.visible && !still) {
-        floorTex.needsUpdate = true;
-        showerTex.needsUpdate = true;
+        if (phoneView) {
+          const stamp = performance.now();
+          if (stamp - videoPaint > 90) {
+            videoPaint = stamp;
+            if (floorVideo.el._paint) floorVideo.el._paint();
+            if (showerVideo.el._paint) showerVideo.el._paint();
+          }
+        } else {
+          floorTex.needsUpdate = true;
+          showerTex.needsUpdate = true;
+        }
       }
       if (mode === "room2" && !still) {
         runners.forEach((runner, index) => {

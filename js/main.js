@@ -2,7 +2,7 @@ import { ST, story, loadStory, saveStory, clearStory } from "./story.js?v=41";
 import { remainingMs, formatTime } from "./timer.js?v=41";
 import { audio } from "./audio.js?v=39";
 import { loadAssetMap } from "./assets.js?v=14";
-import { createWorld } from "./world.js?v=62";
+import { createWorld } from "./world.js?v=63";
 import { QUESTIONS, maybeSystemMessage } from "./content.js?v=34";
 import * as ui from "./ui.js?v=49";
 
@@ -148,14 +148,18 @@ function apply(state) {
   } else if (state === ST.ROOM_01) {
     world.setMode("room1", true);
     ui.setScene("01");
-    ui.setPrompt("點擊物件。再點一次鏡子，進入下一間。");
+    ui.setPrompt(window.matchMedia("(pointer: coarse)").matches
+      ? "雙擊物件看介紹。再雙擊鏡子，進入下一間。"
+      : "點擊物件。再點一次鏡子，進入下一間。");
     audio.setRoom("room1");
   } else if (state === ST.ROOM_02) {
     world.setMode("room2", true);
     ui.setScene("02");
     audio.setRoom("room2");
     if (story.keyFound) ui.showEnterNext().addEventListener("click", () => enter(ST.QUESTION_ROOM));
-    else ui.setPrompt("點擊物件。再點一次鑰匙。");
+    else ui.setPrompt(window.matchMedia("(pointer: coarse)").matches
+      ? "雙擊物件看介紹。再雙擊鑰匙。"
+      : "點擊物件。再點一次鑰匙。");
   } else if (state === ST.KEY_FOUND) {
     world.setMode("room2", true);
     ui.setScene("02");
@@ -310,8 +314,7 @@ function onClick(x, y) {
   if (hit.role === "clip") {
     noteTrace("clip");
     const stamp = performance.now();
-    const gap = lastPointerType === "touch" ? 700 : 420;
-    if (stamp - lastVideo < gap) ui.openViewer(hit.src || "media/video1.mp4");
+    if (lastPointerType === "touch" || stamp - lastVideo < 420) ui.openViewer(hit.src || "media/video1.mp4");
     lastVideo = stamp;
     return;
   }
@@ -425,6 +428,7 @@ function bind(canvas) {
   const fingers = new Set();
   let pinch = false;
   let touchDrew = false;
+  let lastTap = null;
   canvas.addEventListener("pointerdown", (event) => {
     if (story.state === ST.QUESTION_ROOM) return;
     lastPointerType = event.pointerType || "mouse";
@@ -518,7 +522,17 @@ function bind(canvas) {
     }
     const x = point.clientX || spot.lx;
     const y = point.clientY || spot.ly;
-    if (spot.moved < 72) onClick(x, y);
+    if (spot.moved < 36) {
+      const now = performance.now();
+      if (lastTap && now - lastTap.t < 480 && Math.hypot(x - lastTap.x, y - lastTap.y) < 56) {
+        lastTap = null;
+        onClick(x, y);
+      } else {
+        lastTap = { t: now, x, y };
+      }
+    } else {
+      lastTap = null;
+    }
     if (fingers.size === 0) pinch = false;
   }, { passive: true });
   window.addEventListener("pointercancel", (event) => {
