@@ -2,7 +2,7 @@ import { ST, story, loadStory, saveStory, clearStory } from "./story.js?v=41";
 import { remainingMs, formatTime } from "./timer.js?v=41";
 import { audio } from "./audio.js?v=39";
 import { loadAssetMap } from "./assets.js?v=14";
-import { createWorld } from "./world.js?v=61";
+import { createWorld } from "./world.js?v=62";
 import { QUESTIONS, maybeSystemMessage } from "./content.js?v=34";
 import * as ui from "./ui.js?v=49";
 
@@ -345,10 +345,7 @@ function onClick(x, y) {
 
 function bind(canvas) {
   ui.bindClick("start-btn", () => {
-    if (world) {
-      world.primeClips();
-      world.resumeVideo();
-    }
+    if (world) world.primeClips();
     story.startedAt = story.startedAt || Date.now();
     story.audioOn = story.audioOn !== false;
     saveStory();
@@ -427,6 +424,7 @@ function bind(canvas) {
   let down = null;
   const fingers = new Set();
   let pinch = false;
+  let touchDrew = false;
   canvas.addEventListener("pointerdown", (event) => {
     if (story.state === ST.QUESTION_ROOM) return;
     lastPointerType = event.pointerType || "mouse";
@@ -448,7 +446,7 @@ function bind(canvas) {
       down = null;
       return;
     }
-    down = { x: event.clientX, y: event.clientY, t: performance.now() };
+    down = { x: event.clientX, y: event.clientY, lx: event.clientX, ly: event.clientY, moved: 0, t: performance.now(), id: event.pointerId };
     if (!pinch && story.state === ST.ROOM_04 && story.room4Phase !== "choice" && !story.endingTriggered && world.paint(event.clientX, event.clientY, true)) {
       drawing = true;
       if (!touch) world.setOrbit(false);
@@ -462,6 +460,11 @@ function bind(canvas) {
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     pointer.active = true;
+    if (down && event.pointerId === down.id && (event.clientX || event.clientY)) {
+      down.moved = Math.max(down.moved, Math.hypot(event.clientX - down.x, event.clientY - down.y));
+      down.lx = event.clientX;
+      down.ly = event.clientY;
+    }
     if (drawing) {
       world.paint(event.clientX, event.clientY, false);
       if (world.strokes >= 1) {
@@ -490,17 +493,34 @@ function bind(canvas) {
       story.mirrorPNG = world.exportMirror();
       saveStory();
     }
-    if (!down) {
+    if (!down || (touch && event.pointerId !== down.id)) {
       if (fingers.size === 0) pinch = false;
       return;
     }
-    const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
-    const elapsed = performance.now() - down.t;
-    const limit = touch ? (elapsed < 320 ? 64 : 42) : 18;
+    if (touch) {
+      touchDrew = wasDrawing;
+      if (fingers.size === 0) pinch = false;
+      return;
+    }
+    const moved = Math.max(down.moved, Math.hypot(event.clientX - down.x, event.clientY - down.y));
     down = null;
-    if (!pinch && !wasDrawing && moved < limit) onClick(event.clientX, event.clientY);
-    if (fingers.size === 0) pinch = false;
+    if (!pinch && !wasDrawing && moved < 18) onClick(event.clientX, event.clientY);
   });
+  canvas.addEventListener("touchend", (event) => {
+    const point = event.changedTouches && event.changedTouches[0];
+    const spot = down;
+    const drew = touchDrew;
+    touchDrew = false;
+    down = null;
+    if (!point || !spot || pinch || drew) {
+      if (fingers.size === 0) pinch = false;
+      return;
+    }
+    const x = point.clientX || spot.lx;
+    const y = point.clientY || spot.ly;
+    if (spot.moved < 72) onClick(x, y);
+    if (fingers.size === 0) pinch = false;
+  }, { passive: true });
   window.addEventListener("pointercancel", (event) => {
     fingers.delete(event.pointerId);
     if (fingers.size === 0) pinch = false;

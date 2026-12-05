@@ -1158,9 +1158,14 @@ export async function createWorld(canvas, map, onProgress) {
   let still = false;
   function syncVideo() {
     const on = room1.visible && !still;
+    const phone = window.matchMedia("(pointer: coarse)").matches;
     [floorVideo.el, showerVideo.el].forEach((el) => {
-      if (on) el.play().catch(() => {});
-      else el.pause();
+      if (on) {
+        const pending = el.play();
+        if (pending && pending.catch) pending.catch(() => {});
+      } else if (!(phone && el.dataset.primed === "1")) {
+        el.pause();
+      }
     });
   }
   let drawing = false;
@@ -1216,7 +1221,9 @@ export async function createWorld(canvas, map, onProgress) {
     };
     const preset = presets[modeName] || presets.room1;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
-    controls.touches.ONE = modeName === "room4" && coarse ? -1 : 0;
+    const lookAround = modeName === "room1" || modeName === "room2" || modeName === "room4";
+    controls.touches.ONE = coarse && lookAround ? -1 : 0;
+    controls.touches.TWO = coarse && lookAround && modeName !== "room4" ? 3 : 2;
     controls.minDistance = preset.min;
     controls.maxDistance = modeName === "room4" && coarse ? 5 : preset.max;
     let pos = preset.pos;
@@ -1371,6 +1378,12 @@ export async function createWorld(canvas, map, onProgress) {
       if (!window.matchMedia("(pointer: coarse)").matches) return;
       [floorVideo.el, showerVideo.el].forEach((el) => {
         el.muted = true;
+        el.playsInline = true;
+        el.setAttribute("playsinline", "");
+        el.setAttribute("webkit-playsinline", "true");
+        el.style.cssText = "position:fixed;left:0;top:0;width:12px;height:12px;opacity:0.02;pointer-events:none;";
+        el.dataset.primed = "1";
+        if (el.readyState === 0) el.load();
         const pending = el.play();
         if (pending && pending.catch) pending.catch(() => {});
       });
